@@ -11,6 +11,7 @@ _TOOLTIP_ID = re.compile(r'\{\{<\s*glossary_tooltip\b[^}]*?\bterm_id="([^"]*)"[^
 _SHORTCODE = re.compile(r"\{\{[<%].*?[%>]\}\}", re.DOTALL)
 _COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 _BLANK_LINES = re.compile(r"\n{3,}")
+_HEADING_ANCHOR = re.compile(r"[ \t]*\{#[A-Za-z0-9_-]+\}[ \t]*$", re.MULTILINE)
 
 
 @dataclass(frozen=True)
@@ -23,11 +24,12 @@ class Page:
 
 
 def clean(markdown: str) -> str:
-    """Remove Hugo shortcodes and HTML comments, keeping glossary words."""
+    """Remove Hugo shortcodes, comments and heading anchors, keeping glossary words."""
     text = _TOOLTIP_TEXT.sub(r"\1", markdown)
     text = _TOOLTIP_ID.sub(r"\1", text)
     text = _SHORTCODE.sub("", text)
     text = _COMMENT.sub("", text)
+    text = _HEADING_ANCHOR.sub("", text)
     return _BLANK_LINES.sub("\n\n", text).strip()
 
 

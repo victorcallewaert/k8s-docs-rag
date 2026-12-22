@@ -22,3 +22,9 @@ def test_front_matter_gives_the_title_and_is_stripped() -> None:
 
     assert page.title == "Pods"
     assert page.text == "Pods are the smallest unit."
+
+
+def test_heading_anchor_ids_are_removed() -> None:
+    raw = "## Image pull Secrets {#using-imagepullsecrets}\nBody."
+
+    assert clean(raw) == "## Image pull Secrets\nBody."
