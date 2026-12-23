@@ -56,18 +56,38 @@ def split_sections(text: str) -> list[tuple[str, str]]:
     return sections
 
 
+def _split_long(paragraph: str, max_chars: int) -> list[str]:
+    """Split an oversized paragraph on line breaks, and on raw length as a last resort."""
+    pieces: list[str] = []
+    current = ""
+    for line in paragraph.split("\n"):
+        for start in range(0, max(len(line), 1), max_chars):
+            segment = line[start : start + max_chars]
+            candidate = f"{current}\n{segment}" if current else segment
+            if len(candidate) <= max_chars:
+                current = candidate
+            else:
+                pieces.append(current)
+                current = segment
+    if current:
+        pieces.append(current)
+    return pieces
+
+
 def pack(body: str, max_chars: int = MAX_CHARS) -> list[str]:
-    """Group paragraphs into pieces of at most max_chars. A longer paragraph stays whole."""
+    """Group paragraphs into pieces of at most max_chars, splitting oversized ones."""
     pieces: list[str] = []
     current = ""
     for paragraph in body.split("\n\n"):
-        candidate = f"{current}\n\n{paragraph}" if current else paragraph
-        if len(candidate) <= max_chars:
-            current = candidate
-        else:
-            if current:
-                pieces.append(current)
-            current = paragraph
+        parts = [paragraph] if len(paragraph) <= max_chars else _split_long(paragraph, max_chars)
+        for part in parts:
+            candidate = f"{current}\n\n{part}" if current else part
+            if len(candidate) <= max_chars:
+                current = candidate
+            else:
+                if current:
+                    pieces.append(current)
+                current = part
     if current:
         pieces.append(current)
     return pieces

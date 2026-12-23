@@ -43,3 +43,19 @@ def test_chunks_carry_their_page_and_drop_tiny_pieces() -> None:
     assert [c.heading for c in chunks] == ["Big"]
     assert chunks[0].id == "concepts/pods.md#0"
     assert chunks[0].embedding_text().startswith("Pods > Big\n\n")
+
+
+def test_oversized_list_is_split_between_items() -> None:
+    items = "\n".join(f"* item {i}: " + "z" * 90 for i in range(40))
+
+    pieces = pack(items, max_chars=1500)
+
+    assert len(pieces) > 1
+    assert all(len(piece) <= 1500 for piece in pieces)
+    assert all(piece.startswith("* item") for piece in pieces)
+
+
+def test_a_single_huge_line_is_cut_by_length() -> None:
+    pieces = pack("w" * 4000, max_chars=1500)
+
+    assert [len(piece) for piece in pieces] == [1500, 1500, 1000]
